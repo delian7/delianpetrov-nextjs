@@ -1,9 +1,13 @@
 "use client";
 
 /* Chooses DelianOS desktop vs the classic scrolling page.
-   - Explicit choice persisted in localStorage ("delianos-mode").
-   - No saved choice: desktop, unless small screen (<768px) or
-     prefers-reduced-motion, which auto-select classic.
+   - DelianOS is the default experience for visitors.
+   - Explicit choice persisted in localStorage ("delianos-mode"), so a
+     visitor who switches to Classic keeps Classic on later visits.
+   - No saved choice: desktop (including tablets), unless phone-sized
+     screen (<640px) or prefers-reduced-motion, which auto-select classic.
+     Auto-selection is not persisted, so rotating/resizing can still get
+     DelianOS on a later visit.
    - A ?open=<app> deep link forces the desktop for this visit (without
      overwriting a saved classic preference). */
 
@@ -33,7 +37,7 @@ export default function HomeShell() {
     } else if (saved === "desktop" || saved === "classic") {
       setMode(saved);
     } else {
-      const small = window.matchMedia("(max-width: 767px)").matches;
+      const small = window.matchMedia("(max-width: 639px)").matches;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setMode(small || reducedMotion ? "classic" : "desktop");
     }
