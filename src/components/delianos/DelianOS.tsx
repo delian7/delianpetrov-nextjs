@@ -107,6 +107,20 @@ function initialWindows(): Record<AppId, WinState> {
       h,
       z: i + 1,
     };
+    /* About opens by default, so park it bottom-left with its bottom edge
+       just above the dock — out of the way of the right-side icons and
+       of Projects when it opens. Same window chrome/close button. */
+    if (app.id === "about") {
+      const aw = Math.min(500, vw - 24);
+      const ah = Math.min(460, Math.max(300, vh - 200));
+      out.about = {
+        ...out.about,
+        x: 16,
+        y: Math.max(56, vh - ah - 92),
+        w: aw,
+        h: ah,
+      };
+    }
   });
   return out;
 }
@@ -516,7 +530,7 @@ export default function DelianOS({
                   aria-label={`Close ${app.title}`}
                   onClick={() => closeApp(app.id)}
                 >
-                  ×
+                  ✕
                 </button>
                 <button
                   className={`${styles.tBtn} ${styles.tMin}`}
@@ -530,7 +544,7 @@ export default function DelianOS({
                   aria-label={`${win.maximized ? "Restore" : "Maximize"} ${app.title}`}
                   onClick={() => toggleMax(app.id)}
                 >
-                  +
+                  ⤢
                 </button>
               </div>
               <span aria-hidden="true">{app.glyph}</span>
