@@ -24,6 +24,7 @@ import {
   RESUME_VIEW_URL,
 } from "../../lib/content";
 import { PipeyAvatar, PipeyChat } from "../ClippyAgent";
+import { track } from "../../lib/analytics";
 import styles from "./delianos.module.css";
 
 export type AppId =
@@ -62,7 +63,7 @@ const APPS: AppMeta[] = [
   { id: "resume", title: "Resume", glyph: "📄", hint: "Career + PDF download", w: 620, h: 580 },
   { id: "testimonials", title: "Testimonials", glyph: "📌", hint: "Nice things people said", w: 720, h: 540 },
   { id: "pipey", title: "Pipey", glyph: "📎", hint: "Full assistant + weather", w: 460, h: 600 },
-  { id: "mail", title: "Mail", glyph: "✉️", hint: "Say hello", w: 520, h: 520 },
+  { id: "mail", title: "Contact", glyph: "✉️", hint: "Send a message", w: 520, h: 620 },
   { id: "terminal", title: "Terminal", glyph: "⌨️", hint: "sudo hire delian", w: 640, h: 440 },
   { id: "trash", title: "Trash", glyph: "🗑️", hint: "Where bad ideas go", w: 520, h: 460 },
 ];
@@ -343,7 +344,7 @@ export default function DelianOS({
         { label: "Open Projects", action: () => openApp("projects") },
         { label: "Open Resume", action: () => openApp("resume") },
         { label: "Download Resume PDF", action: () => window.open(RESUME_DOWNLOAD_URL, "_blank", "noopener") },
-        { label: "New Mail…", action: () => openApp("mail") },
+        { label: "Contact Delian…", action: () => openApp("mail") },
       ],
       [
         ...(focused ? [{ label: `Close ${appMeta(focused).title}`, shortcut: "Esc", action: () => closeApp(focused) }] : []),
@@ -550,7 +551,7 @@ export default function DelianOS({
       {/* Hint chip */}
       {hintVisible && (
         <div className={styles.hint} role="note">
-          <span>Tap an icon to open · ⌘K launcher · drag windows</span>
+          <span>Tap an icon to open · ⌘K launcher<br />Drag windows by their title bars</span>
           <button
             aria-label="Dismiss hint"
             onClick={() => {
@@ -924,46 +925,82 @@ function PipeyApp() {
 }
 
 function MailApp({ copyEmail }: { copyEmail: () => void }) {
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
-  const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  /* Same endpoint + payload as the classic contact form (/api/contact). */
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setStatus("sending");
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`contact ${res.status}`);
+      setStatus("sent");
+      track("contact_submitted", {
+        reason: typeof data.reason === "string" ? data.reason : null,
+        source: "delianos",
+      });
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
+  };
+
   return (
     <div>
-      <h2>New message ✉️</h2>
+      <h2>Contact ✉️</h2>
       <p style={{ marginBottom: 16 }}>
-        Composes in your mail app — nothing is sent from here. Prefer the form? It&apos;s on the
-        classic page.
+        Send a message right from here — or copy my email address and use your own mail app.
       </p>
-      <div className={styles.field}>
-        <label htmlFor="mail-to">To</label>
-        <input id="mail-to" className={styles.input} value={CONTACT_EMAIL} readOnly />
-      </div>
-      <div className={styles.field}>
-        <label htmlFor="mail-subject">Subject</label>
-        <input
-          id="mail-subject"
-          className={styles.input}
-          placeholder="e.g. We should talk about a role / project"
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-        />
-      </div>
-      <div className={styles.field}>
-        <label htmlFor="mail-body">Message</label>
-        <textarea
-          id="mail-body"
-          className={styles.input}
-          placeholder="Hi Delian, …"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-        />
-      </div>
-      <div className={styles.btnRow}>
-        <a className={styles.btn} href={href}>✉️ Open in mail app</a>
-        <button className={`${styles.btn} ${styles.btnGhost}`} onClick={copyEmail}>
-          Copy email address
-        </button>
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div className={styles.field}>
+          <label htmlFor="contact-name">Name</label>
+          <input id="contact-name" name="firstName" className={styles.input} placeholder="Your name" required autoComplete="name" />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="contact-email">Email</label>
+          <input id="contact-email" name="email" type="email" className={styles.input} placeholder="you@email.com" required autoComplete="email" />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="contact-reason">Type</label>
+          <select id="contact-reason" name="reason" className={styles.input} defaultValue="">
+            <option value="">Select inquiry type</option>
+            <option value="recruitment">Recruitment / Hiring</option>
+            <option value="freelance">Freelance Project</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="contact-message">Message</label>
+          <textarea id="contact-message" name="message" className={styles.input} placeholder="Tell me about your project or idea..." required />
+        </div>
+        <div className={styles.btnRow}>
+          <button
+            type="submit"
+            className={styles.btn}
+            disabled={status === "sending"}
+            style={status === "sent" ? { background: "#22c55e" } : undefined}
+          >
+            {status === "sending" ? "Sending..." : status === "sent" ? "Sent ✓" : "Send"}
+          </button>
+          <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={copyEmail}>
+            Copy Email Address
+          </button>
+        </div>
+        {status === "sent" && (
+          <p role="status" style={{ marginTop: 14 }}>Thanks — your message is on its way. 📬</p>
+        )}
+        {status === "error" && (
+          <p role="alert" style={{ marginTop: 14 }}>
+            That didn&apos;t go through — please try again, or copy my email address instead.
+          </p>
+        )}
+      </form>
     </div>
   );
 }
@@ -1020,7 +1057,7 @@ function TerminalApp({
         if (arg === "hire delian") {
           out.push(
             "[sudo] permission granted — excellent decision.",
-            "Opening Mail so you can make it official…"
+            "Opening Contact so you can make it official…"
           );
           setTimeout(() => openApp("mail"), 600);
         } else {

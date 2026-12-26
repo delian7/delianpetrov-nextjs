@@ -1,6 +1,7 @@
 /* DelianOS desktop shell — starry Seattle night, glass windows, dock. */
 
 .desktop {
+  color-scheme: dark;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -51,7 +52,7 @@
 .moon {
   position: absolute;
   top: 64px;
-  right: 7%;
+  right: 220px;
   width: 54px;
   height: 54px;
   border-radius: 50%;
@@ -173,18 +174,21 @@
 }
 .classicBtn:hover { background: rgba(255, 255, 255, 0.2); }
 
-/* ─── Desktop icons ─── */
+/* ─── Desktop icons: two columns on the right, like a Mac ─── */
 .icons {
   position: absolute;
-  top: 86px;
-  left: 14px;
+  top: 52px;
+  right: 12px;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  gap: 4px 6px;
+  max-height: calc(100vh - 170px);
+  align-content: start;
 }
 .icon {
-  width: 84px;
+  width: clamp(72px, 9vw, 88px);
   padding: 8px 4px 6px;
   display: flex;
   flex-direction: column;
@@ -381,13 +385,15 @@
 .hint {
   position: absolute;
   left: 16px;
-  bottom: 16px;
+  bottom: 98px;
   z-index: 3500;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 8px 9px 15px;
-  border-radius: 100px;
+  max-width: min(320px, calc(100vw - 140px));
+  padding: 10px 8px 10px 15px;
+  border-radius: 18px;
+  line-height: 1.45;
   background: rgba(20, 18, 40, 0.82);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -688,8 +694,8 @@ textarea.input { min-height: 118px; resize: vertical; }
   .classicBtn{padding:10px 16px;min-height:44px}
   .menuDrop{min-width:270px;max-height:78vh;overflow:auto}
   .menuItem{padding:13px 14px;font-size:15px;min-height:48px}
-  .icons{top:104px}
-  .icon{width:92px;padding:12px 4px 10px;font-size:12.5px}
+  .icons{top:60px;right:8px}
+  .icon{width:88px;padding:12px 4px 10px;font-size:12.5px}
   .iconGlyph{font-size:36px}
   .titlebar{height:48px}
   .tBtn{width:30px;height:30px;font-size:15px}
@@ -701,6 +707,13 @@ textarea.input { min-height: 118px; resize: vertical; }
 }
 @media (min-width:768px) and (max-width:1180px){
   .clock{display:none}
-  .icons{top:104px;left:8px}
+  .icons{top:60px;right:8px}
   .icon{width:80px}
+}
+
+@media (max-height: 620px) {
+  .icons { top: 46px; gap: 2px 4px; }
+  .icon { padding: 5px 2px 4px; font-size: 11px; }
+  .iconGlyph { font-size: 24px; }
+  .hint { bottom: 92px; }
 }

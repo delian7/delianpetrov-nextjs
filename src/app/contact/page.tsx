@@ -26,7 +26,7 @@ export default function ContactPage() {
       </p>
       <p style={{ marginTop: 14, ...mutedStyle }}>
         Recruitment, freelance projects, or a good conversation about building things —
-        all welcome. There&apos;s also a contact form on the classic homepage and a Mail app
+        all welcome. There&apos;s also a contact form on the classic homepage and a Contact app
         inside DelianOS.
       </p>
       <h2 style={{ fontSize: 22, margin: "36px 0 12px" }}>Elsewhere</h2>
@@ -43,7 +43,7 @@ export default function ContactPage() {
       </ul>
       <p style={{ marginTop: 32 }}>
         <Link href="/?open=mail" style={{ color: "var(--accent)", fontWeight: 650 }}>
-          🖥️ Compose in DelianOS Mail instead
+          🖥️ Compose in DelianOS Contact instead
         </Link>
       </p>
     </StaticShell>
