@@ -330,6 +330,13 @@ html.light .modal-overlay { background: rgba(0,0,0,0.4); }
   animation: clippy-panel-in 0.25s ease-out;
 }
 @keyframes clippy-panel-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+/* Full Pipey embedded in a DelianOS window: fill the window body instead of
+   floating as the Classic page's fixed-size panel. */
+.clippy-panel-embedded {
+  width: 100%; height: 100%; max-height: none;
+  border: none; border-radius: 0; box-shadow: none; animation: none;
+}
+.clippy-panel-embedded .clippy-panel-messages { min-height: 0; }
 
 .clippy-panel-header {
   display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
@@ -405,6 +412,13 @@ html.light .modal-overlay { background: rgba(0,0,0,0.4); }
   .clippy-glyph-animated, .clippy-glyph-animated .clippy-pupil,
   .clippy-notepad-clip-animated, .clippy-notepad-clip-animated .clippy-pupil,
   .clippy-tip, .clippy-panel { animation: none; }
+}
+
+@media (pointer: coarse) {
+  .clippy-chip, .clippy-zip-toggle, .clippy-panel-close { min-height: 44px; }
+  .clippy-chip { padding: 10px 14px; }
+  .clippy-input-row button, .clippy-zip-form button { min-height: 44px; }
+  .clippy-panel-close { min-width: 44px; }
 }
 
 @media (max-width: 480px) {

@@ -569,6 +569,21 @@
   cursor: pointer;
 }
 .chip:hover { background: rgba(105, 68, 255, 0.38); }
+.pipeyApp { height: calc(100% + 40px); margin: -20px -22px; }
+.pipeyCompanion {
+  position: absolute; right: 18px; bottom: 92px; z-index: 3900;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 72px; min-height: 72px; padding: 4px 6px;
+  background: none; border: none; cursor: pointer; color: #fff; font: inherit;
+  transition: transform 0.2s ease;
+}
+.pipeyCompanion:hover { transform: translateY(-3px) scale(1.04); }
+.pipeyCompanion:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; border-radius: 16px; }
+.pipeyCompanionBubble {
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.94); color: #2d1b69;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
 .pipeyHead { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
 .pipeyFace {
   width: 52px;
@@ -680,6 +695,8 @@ textarea.input { min-height: 118px; resize: vertical; }
   .tBtn{width:30px;height:30px;font-size:15px}
   .dockBtn{width:56px;height:56px}
   .resizeHandle{width:36px;height:36px}
+  .pipeyCompanion{right:12px;bottom:104px;min-width:80px;min-height:80px}
+  .pipeyCompanionBubble{font-size:13px;padding:7px 12px}
   .ribbon{top:48px}
 }
 @media (min-width:768px) and (max-width:1180px){

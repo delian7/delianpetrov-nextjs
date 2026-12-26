@@ -23,6 +23,7 @@ import {
   RESUME_DOWNLOAD_URL,
   RESUME_VIEW_URL,
 } from "../../lib/content";
+import { PipeyAvatar, PipeyChat } from "../ClippyAgent";
 import styles from "./delianos.module.css";
 
 export type AppId =
@@ -60,7 +61,7 @@ const APPS: AppMeta[] = [
   { id: "projects", title: "Projects", glyph: "🗂️", hint: "7 shipped things", w: 820, h: 560 },
   { id: "resume", title: "Resume", glyph: "📄", hint: "Career + PDF download", w: 620, h: 580 },
   { id: "testimonials", title: "Testimonials", glyph: "📌", hint: "Nice things people said", w: 720, h: 540 },
-  { id: "pipey", title: "Pipey", glyph: "📎", hint: "Your tour guide", w: 480, h: 540 },
+  { id: "pipey", title: "Pipey", glyph: "📎", hint: "Full assistant + weather", w: 460, h: 600 },
   { id: "mail", title: "Mail", glyph: "✉️", hint: "Say hello", w: 520, h: 520 },
   { id: "terminal", title: "Terminal", glyph: "⌨️", hint: "sudo hire delian", w: 640, h: 440 },
   { id: "trash", title: "Trash", glyph: "🗑️", hint: "Where bad ideas go", w: 520, h: 460 },
@@ -393,7 +394,7 @@ export default function DelianOS({
       case "testimonials":
         return <TestimonialsApp />;
       case "pipey":
-        return <PipeyApp openApp={openApp} onClassic={onClassic} />;
+        return <PipeyApp />;
       case "mail":
         return <MailApp copyEmail={copyEmail} />;
       case "terminal":
@@ -567,6 +568,18 @@ export default function DelianOS({
           {toast}
         </div>
       )}
+
+      {/* Pipey companion — full assistant, one tap/click to open */}
+      <button
+        type="button"
+        className={styles.pipeyCompanion}
+        onClick={() => openApp("pipey")}
+        aria-label="Open Pipey assistant"
+        title="Ask Pipey"
+      >
+        <span className={styles.pipeyCompanionBubble} aria-hidden="true">Ask Pipey</span>
+        <PipeyAvatar width={62} />
+      </button>
 
       {/* Dock */}
       <div className={styles.dock} role="navigation" aria-label="DelianOS dock">
@@ -902,70 +915,10 @@ function TestimonialsApp() {
   );
 }
 
-const PIPEY_ANSWERS: Record<string, string> = {
-  tour: "The grand tour: 🗂️ Projects has the good stuff (start with the SPX dashboard), 📄 Resume has the PDF recruiters actually want, 📌 Testimonials is where people say nice things, and 🗑️ Trash is where Knockout.js lives now. ⌘K opens anything.",
-  stack:
-    "Delian's stack: React + TypeScript up front, Ruby on Rails when it needs a spine, AWS/GCP/Azure depending on the decade, and an unreasonable amount of polish. Currently: iOS, Android, GraphQL, and SQL at Meta scale.",
-  joke: "Why do programmers prefer dark mode? Because light attracts bugs. …I'll be here all week. Unlike Internet Explorer, which is in the Trash where it belongs.",
-};
-
-function PipeyApp({
-  openApp,
-  onClassic,
-}: {
-  openApp: (id: AppId) => void;
-  onClassic: () => void;
-}) {
-  const [messages, setMessages] = useState<{ from: "pipey" | "user"; text: string }[]>([
-    {
-      from: "pipey",
-      text: "Hi, I'm Pipey 📎 — Delian's assistant. It looks like you're browsing a portfolio. Want the tour, the stack, or a joke?",
-    },
-  ]);
-
-  const ask = (key: keyof typeof PIPEY_ANSWERS, label: string) => {
-    setMessages((m) => [
-      ...m,
-      { from: "user", text: label },
-      { from: "pipey", text: PIPEY_ANSWERS[key] },
-    ]);
-  };
-
+function PipeyApp() {
   return (
-    <div>
-      <div className={styles.pipeyHead}>
-        <div className={styles.pipeyFace} aria-hidden="true">📎</div>
-        <div>
-          <h2 style={{ marginBottom: 0 }}>Pipey</h2>
-          <p style={{ fontSize: 13 }}>Assistant · tour guide · paperclip</p>
-        </div>
-      </div>
-      <div className={styles.chatLog} aria-live="polite">
-        {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`${styles.bubble} ${m.from === "pipey" ? styles.bubblePipey : styles.bubbleUser}`}
-          >
-            {m.text}
-          </div>
-        ))}
-      </div>
-      <div className={styles.chips}>
-        <button className={styles.chip} onClick={() => ask("tour", "Give me the tour")}>🗺️ Give me the tour</button>
-        <button className={styles.chip} onClick={() => ask("stack", "What's the stack?")}>🧰 What&apos;s the stack?</button>
-        <button className={styles.chip} onClick={() => ask("joke", "Tell me a joke")}>😄 Tell me a joke</button>
-        <button className={styles.chip} onClick={() => openApp("projects")}>🗂️ Show projects</button>
-      </div>
-      <p style={{ marginTop: 18, fontSize: 13.5 }}>
-        This is Pipey-lite. The full Pipey — with the complete knowledge base — lives on the{" "}
-        <button
-          onClick={onClassic}
-          style={{ background: "none", border: "none", padding: 0, color: "#a78bfa", font: "inherit", cursor: "pointer", textDecoration: "underline" }}
-        >
-          classic page
-        </button>
-        .
-      </p>
+    <div className={styles.pipeyApp}>
+      <PipeyChat embedded />
     </div>
   );
 }
