@@ -68,6 +68,15 @@ const APPS: AppMeta[] = [
 
 const appMeta = (id: AppId) => APPS.find((a) => a.id === id)!;
 
+export type WallpaperId = "seattle" | "bulgarian" | "musewall" | "sunset" | "aurora";
+const WALLPAPERS: { id: WallpaperId; name: string; hint: string }[] = [
+  { id: "seattle", name: "Starry Seattle", hint: "The original — Space Needle & moon" },
+  { id: "bulgarian", name: "Bulgarian Dawn", hint: "White, green & red over the mountains" },
+  { id: "musewall", name: "Muse Wall", hint: "Purple / pink / teal wave" },
+  { id: "sunset", name: "Ballard Sunset", hint: "Warm orange-to-violet gradient" },
+  { id: "aurora", name: "Aurora", hint: "Teal & green northern lights" },
+];
+
 interface WinState {
   open: boolean;
   minimized: boolean;
@@ -115,6 +124,8 @@ export default function DelianOS({
   const [toast, setToast] = useState<string | null>(null);
   const [hintVisible, setHintVisible] = useState(false);
   const [clock, setClock] = useState("");
+  const [wallpaper, setWallpaper] = useState<WallpaperId>("seattle");
+  const [wallpaperOpen, setWallpaperOpen] = useState(false);
   const zCounter = useRef(20);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const booted = useRef(false);
@@ -199,6 +210,8 @@ export default function DelianOS({
   useEffect(() => {
     if (booted.current) return;
     booted.current = true;
+    const savedWallpaper = localStorage.getItem("delianos-wallpaper");
+    if (WALLPAPERS.some((w) => w.id === savedWallpaper)) setWallpaper(savedWallpaper as WallpaperId);
     focusApp(initialApp ?? "about");
     if (!localStorage.getItem("delianos-hint-dismissed")) setHintVisible(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -229,14 +242,15 @@ export default function DelianOS({
         e.preventDefault();
         setLauncherOpen((v) => !v);
       } else if (e.key === "Escape") {
-        if (launcherOpen) setLauncherOpen(false);
+        if (wallpaperOpen) setWallpaperOpen(false);
+        else if (launcherOpen) setLauncherOpen(false);
         else if (openMenu) setOpenMenu(null);
         else if (focused) closeApp(focused);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [launcherOpen, openMenu, focused, closeApp]);
+  }, [launcherOpen, wallpaperOpen, openMenu, focused, closeApp]);
 
   /* ── Drag + resize via pointer capture on window ── */
   const dragRef = useRef<{
@@ -303,34 +317,67 @@ export default function DelianOS({
     }
   }, [showToast]);
 
-  const menus: Record<string, { label: string; shortcut?: string; action: () => void }[][]> = {
+  const pickWallpaper = useCallback((id: WallpaperId) => {
+    setWallpaper(id);
+    localStorage.setItem("delianos-wallpaper", id);
+    setWallpaperOpen(false);
+    setOpenMenu(null);
+    showToast(`Wallpaper: ${WALLPAPERS.find((w) => w.id === id)?.name}`);
+  }, [showToast]);
+
+  const copyPageLink = useCallback(async () => {
+    try { await navigator.clipboard.writeText(window.location.href); showToast("Copied link to this desktop."); }
+    catch { showToast(window.location.href); }
+  }, [showToast]);
+
+  const selectWindowText = useCallback(() => {
+    const el = document.querySelector('[role="dialog"]');
+    if (el) { const r=document.createRange(); r.selectNodeContents(el); const sel=window.getSelection(); sel?.removeAllRanges(); sel?.addRange(r); showToast("Selected the focused window's text."); }
+  }, [showToast]);
+
+  const menus: Record<string, { label: string; shortcut?: string; checked?: boolean; action: () => void }[][]> = {
     File: [
       [
+        { label: "Open About Delian", action: () => openApp("about") },
         { label: "Open Projects", action: () => openApp("projects") },
         { label: "Open Resume", action: () => openApp("resume") },
+        { label: "Download Resume PDF", action: () => window.open(RESUME_DOWNLOAD_URL, "_blank", "noopener") },
         { label: "New Mail…", action: () => openApp("mail") },
       ],
-      [{ label: "Switch to Classic (boring) mode", action: onClassic }],
+      [
+        ...(focused ? [{ label: `Close ${appMeta(focused).title}`, shortcut: "Esc", action: () => closeApp(focused) }] : []),
+        { label: "Switch to Classic mode", action: onClassic },
+      ],
     ],
     Edit: [
       [
         { label: "Copy Email Address", action: copyEmail },
-        { label: "Undo", shortcut: "⌘Z", action: () => showToast("Undo what? The career choices were all load-bearing.") },
-        { label: "Select All", shortcut: "⌘A", action: () => showToast("Selected: one (1) senior software engineer.") },
+        { label: "Copy Link to This Desktop", action: copyPageLink },
+        { label: "Select All Window Text", shortcut: "⌘A", action: selectWindowText },
       ],
     ],
     View: [
       [
-        { label: "Launcher", shortcut: "⌘K", action: () => setLauncherOpen(true) },
-        { label: "Ask Pipey", action: () => openApp("pipey") },
-        { label: "Empty Trash", action: () => openApp("trash") },
+        { label: "Change Wallpaper…", action: () => setWallpaperOpen(true) },
+        { label: "App Launcher", shortcut: "⌘K", action: () => setLauncherOpen(true) },
       ],
+      [
+        ...(focused ? [
+          { label: `Minimize ${appMeta(focused).title}`, action: () => minimizeApp(focused) },
+          { label: `${wins[focused].maximized ? "Restore" : "Maximize"} ${appMeta(focused).title}`, action: () => toggleMax(focused) },
+        ] : []),
+        { label: "Classic (boring) Mode", action: onClassic },
+      ],
+    ],
+    Go: [
+      APPS.map((app) => ({ label: `${app.glyph}  ${app.title}`, action: () => openApp(app.id) })),
     ],
     Help: [
       [
-        { label: "Keyboard Shortcuts", action: () => showToast("⌘K launcher · Esc closes the focused window · double-click icons · drag title bars.") },
+        { label: "Keyboard & Touch Shortcuts", action: () => showToast("Single tap/click opens apps · ⌘K launcher · Esc closes window · drag title bars to move.") },
+        { label: "Ask Pipey", action: () => openApp("pipey") },
         { label: "About DelianOS", action: () => openApp("about") },
-        { label: "It looks like you're hiring…", action: () => openApp("pipey") },
+        { label: "It looks like you're hiring…", action: () => openApp("mail") },
       ],
     ],
   };
@@ -357,15 +404,15 @@ export default function DelianOS({
   };
 
   return (
-    <div className={styles.desktop} onPointerDown={() => setOpenMenu(null)}>
+    <div className={styles.desktop} data-wallpaper={wallpaper} onPointerDown={() => setOpenMenu(null)}>
       <div className={styles.starsFar} aria-hidden="true" />
       <div className={styles.stars} aria-hidden="true" />
-      <div className={styles.moon} aria-hidden="true" />
-      <Skyline />
-      <div className={styles.ribbon} aria-hidden="true" title="Bulgaria, always" />
+      {(wallpaper === "seattle" || wallpaper === "bulgarian") && <div className={styles.moon} aria-hidden="true" />}
+      {(wallpaper === "seattle" || wallpaper === "bulgarian") && <Skyline />}
+      {wallpaper === "seattle" && <div className={styles.ribbon} aria-hidden="true" title="Bulgaria, always" />}
 
       {/* Menu bar */}
-      <header className={styles.menubar} aria-label="DelianOS menu bar">
+      <header className={styles.menubar} aria-label="DelianOS menu bar" onPointerDown={(e) => e.stopPropagation()}>
         <button
           className={styles.brand}
           onClick={() => openApp("about")}
@@ -381,6 +428,7 @@ export default function DelianOS({
               aria-expanded={openMenu === name}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setOpenMenu(openMenu === name ? null : name)}
+              onPointerEnter={() => { if (openMenu && openMenu !== name) setOpenMenu(name); }}
             >
               {name}
             </button>
@@ -399,7 +447,7 @@ export default function DelianOS({
                           item.action();
                         }}
                       >
-                        <span>{item.label}</span>
+                        <span>{item.checked ? "✓ " : ""}{item.label}</span>
                         {item.shortcut && <kbd>{item.shortcut}</kbd>}
                       </button>
                     ))}
@@ -426,8 +474,7 @@ export default function DelianOS({
             key={app.id}
             className={`${styles.icon} ${selectedIcon === app.id ? styles.iconSelected : ""}`}
             aria-label={`Open ${app.title}`}
-            onClick={() => setSelectedIcon(app.id)}
-            onDoubleClick={() => openApp(app.id)}
+            onClick={() => { setSelectedIcon(app.id); openApp(app.id); }}
             onKeyDown={(e) => {
               if (e.key === "Enter") openApp(app.id);
             }}
@@ -460,7 +507,6 @@ export default function DelianOS({
             <div
               className={styles.titlebar}
               onPointerDown={startDrag(app.id, "move")}
-              onDoubleClick={() => toggleMax(app.id)}
             >
               <div className={styles.traffic}>
                 <button
@@ -503,7 +549,7 @@ export default function DelianOS({
       {/* Hint chip */}
       {hintVisible && (
         <div className={styles.hint} role="note">
-          <span>⌘K to launch apps · drag windows · double-click icons</span>
+          <span>Tap an icon to open · ⌘K launcher · drag windows</span>
           <button
             aria-label="Dismiss hint"
             onClick={() => {
@@ -546,6 +592,25 @@ export default function DelianOS({
           <span aria-hidden="true">🌐</span>
         </button>
       </div>
+
+      {wallpaperOpen && (
+        <div className={styles.launcherBackdrop} onPointerDown={() => setWallpaperOpen(false)}>
+          <div className={styles.wallpaperPicker} role="dialog" aria-modal="true" aria-label="Choose wallpaper" onPointerDown={(e) => e.stopPropagation()}>
+            <h2>Wallpaper</h2>
+            <p>Single tap to apply. Your choice is remembered.</p>
+            <div className={styles.wallpaperGrid}>
+              {WALLPAPERS.map((w) => (
+                <button key={w.id} className={`${styles.wallpaperCard} ${wallpaper === w.id ? styles.wallpaperCardActive : ""}`} onClick={() => pickWallpaper(w.id)} aria-pressed={wallpaper === w.id}>
+                  <span className={styles.wallpaperSwatch} data-wallpaper={w.id} aria-hidden="true" />
+                  <span className={styles.wallpaperName}>{wallpaper === w.id ? "✓ " : ""}{w.name}</span>
+                  <span className={styles.wallpaperHint}>{w.hint}</span>
+                </button>
+              ))}
+            </div>
+            <button className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setWallpaperOpen(false)}>Done</button>
+          </div>
+        </div>
+      )}
 
       {launcherOpen && (
         <Launcher onClose={() => setLauncherOpen(false)} onOpen={openApp} />

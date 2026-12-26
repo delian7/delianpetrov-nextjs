@@ -647,3 +647,43 @@ textarea.input { min-height: 118px; resize: vertical; }
   .dockBtn { transition: none; }
   .dockBtn:hover { transform: none; }
 }
+
+/* ─── Wallpapers ─── */
+.desktop[data-wallpaper="bulgarian"] { background: radial-gradient(900px 500px at 80% -10%, rgba(255,214,150,.5), transparent 60%), linear-gradient(180deg,#f4f1e6 0%,#cfe8d8 34%,#3d9970 62%,#8f2d20 100%); }
+.desktop[data-wallpaper="musewall"] { background: radial-gradient(1000px 620px at 15% 110%, rgba(68,221,255,.45), transparent 60%), radial-gradient(900px 560px at 90% -10%, rgba(255,92,168,.5), transparent 60%), linear-gradient(135deg,#12082e,#3b1470 55%,#0b3b4d); }
+.desktop[data-wallpaper="sunset"] { background: radial-gradient(800px 480px at 50% 108%, rgba(255,190,90,.75), transparent 62%), linear-gradient(180deg,#241040 0%,#7a2d63 42%,#d95d43 74%,#f2a65a 100%); }
+.desktop[data-wallpaper="aurora"] { background: radial-gradient(1000px 520px at 25% -12%, rgba(80,255,190,.42), transparent 60%), radial-gradient(800px 500px at 85% 0%, rgba(120,90,255,.45), transparent 60%), linear-gradient(180deg,#02141c,#06303a 55%,#0a1f3d); }
+.wallpaperPicker { width:min(640px,calc(100vw - 32px)); max-height:86vh; overflow:auto; border-radius:18px; background:rgba(28,25,48,.96); border:1px solid rgba(255,255,255,.16); box-shadow:0 34px 90px rgba(0,0,0,.65); padding:22px; }
+.wallpaperPicker h2{font-size:22px;margin-bottom:4px}.wallpaperPicker p{opacity:.75;font-size:13.5px;margin-bottom:16px}
+.wallpaperGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.wallpaperCard{display:flex;flex-direction:column;gap:5px;text-align:left;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.wallpaperCardActive{border-color:#a78bfa;background:rgba(105,68,255,.25)}
+.wallpaperSwatch{height:76px;border-radius:9px;display:block}
+.wallpaperSwatch[data-wallpaper="seattle"]{background:radial-gradient(300px 140px at 80% 0%,rgba(105,68,255,.6),transparent),linear-gradient(180deg,#050510,#2d1b69)}
+.wallpaperSwatch[data-wallpaper="bulgarian"]{background:linear-gradient(180deg,#fff 0 33%,#00966e 33% 66%,#d62612 66%)}
+.wallpaperSwatch[data-wallpaper="musewall"]{background:linear-gradient(135deg,#3b1470,#ff5ca8 55%,#44ddff)}
+.wallpaperSwatch[data-wallpaper="sunset"]{background:linear-gradient(180deg,#241040,#d95d43,#f2a65a)}
+.wallpaperSwatch[data-wallpaper="aurora"]{background:linear-gradient(160deg,#50ffbe,#06303a 60%,#785aff)}
+.wallpaperName{font-weight:700;font-size:14px}.wallpaperHint{font-size:12px;opacity:.65}
+
+/* ─── Touch / iPad ─── */
+@media (pointer: coarse) {
+  .menubar{height:48px;font-size:15px;padding:0 10px}
+  .menuBtn,.brand{padding:12px 12px;min-height:44px}
+  .classicBtn{padding:10px 16px;min-height:44px}
+  .menuDrop{min-width:270px;max-height:78vh;overflow:auto}
+  .menuItem{padding:13px 14px;font-size:15px;min-height:48px}
+  .icons{top:104px}
+  .icon{width:92px;padding:12px 4px 10px;font-size:12.5px}
+  .iconGlyph{font-size:36px}
+  .titlebar{height:48px}
+  .tBtn{width:30px;height:30px;font-size:15px}
+  .dockBtn{width:56px;height:56px}
+  .resizeHandle{width:36px;height:36px}
+  .ribbon{top:48px}
+}
+@media (min-width:768px) and (max-width:1180px){
+  .clock{display:none}
+  .icons{top:104px;left:8px}
+  .icon{width:80px}
+}
