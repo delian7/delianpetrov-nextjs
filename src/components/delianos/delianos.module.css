@@ -235,13 +235,14 @@
   touch-action: none;
 }
 .titlebar:active { cursor: grabbing; }
-/* DelianOS window controls: small squircles in our own rose/amber/teal.
-   Transparent border = invisible hit padding around the visible dot. */
-.traffic { display: flex; gap: 2px; }
+/* DelianOS window controls: small round buttons, Mac-like but our own
+   rose/amber/teal with distinct glyphs. Transparent border = invisible
+   hit padding around the visible dot. */
+.traffic { display: flex; gap: 4px; }
 .tBtn {
   width: 20px;
   height: 20px;
-  border-radius: 7px;
+  border-radius: 50%;
   border: 4px solid transparent;
   background-clip: padding-box;
   padding: 0;
@@ -701,7 +702,7 @@ textarea.input { min-height: 118px; resize: vertical; }
   .icon{width:88px;padding:12px 4px 10px;font-size:12.5px}
   .iconGlyph{font-size:36px}
   .titlebar{height:48px}
-  .tBtn{width:34px;height:34px;border-width:10px;border-radius:12px;font-size:10px}
+  .tBtn{width:34px;height:34px;border-width:10px;border-radius:50%;font-size:10px}
   .dockBtn{width:56px;height:56px}
   .resizeHandle{width:36px;height:36px}
   .pipeyCompanion{right:12px;bottom:104px;min-width:80px;min-height:80px}
