@@ -25,15 +25,19 @@ function weatherSentence(weather: WeatherNow, location: WeatherLocation) {
   return `${weather.emoji} It's currently ${weather.tempF}°F and ${weather.text} in ${location.label}.`;
 }
 
-export default function ClippyAgent() {
-  const [open, setOpen] = useState(false);
+export function PipeyChat({
+  embedded = false,
+  onClose,
+}: {
+  embedded?: boolean;
+  onClose?: () => void;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 0, role: "clippy", text: GREETING },
   ]);
   const [input, setInput] = useState("");
   const nextId = useRef(1);
   const messagesRef = useRef<HTMLDivElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
 
   const [location, setLocation] = useState<WeatherLocation | null>(null);
   const [weather, setWeather] = useState<WeatherNow | null>(null);
@@ -42,22 +46,10 @@ export default function ClippyAgent() {
   const [zipDraft, setZipDraft] = useState("");
   const [zipError, setZipError] = useState<string | null>(null);
 
-  // Close the chat panel on a click/tap anywhere outside it (or the avatar button).
-  useEffect(() => {
-    if (!open) return;
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [open]);
-
   useEffect(() => {
     const el = messagesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, open]);
+  }, [messages]);
 
   // Prefer the ZIP the visitor last set explicitly. Otherwise, guess their
   // location from their IP address. If both fail, drop the Seattle default
@@ -173,28 +165,29 @@ export default function ClippyAgent() {
     send(input);
   };
 
-  const toggleOpen = () => {
-    setOpen((prev) => !prev);
-  };
-
   return (
-    <div className="clippy-root" ref={rootRef}>
-      {open && (
-        <div className="clippy-panel" role="dialog" aria-label="Pipey assistant" aria-modal="false">
+      <div
+        className={`clippy-panel ${embedded ? "clippy-panel-embedded" : ""}`}
+        role="dialog"
+        aria-label="Pipey assistant"
+        aria-modal="false"
+      >
           <div className="clippy-panel-header">
             <span className="clippy-panel-title">
               <ClippyGlyph size={18} />
               Pipey
               <span className="clippy-made-by">Made by Delian</span>
             </span>
-            <button
-              type="button"
-              className="clippy-panel-close"
-              onClick={() => setOpen(false)}
-              aria-label="Close Pipey"
-            >
-              &times;
-            </button>
+            {onClose && (
+              <button
+                type="button"
+                className="clippy-panel-close"
+                onClick={onClose}
+                aria-label="Close Pipey"
+              >
+                &times;
+              </button>
+            )}
           </div>
 
           <div className="clippy-weather-strip">
@@ -266,13 +259,38 @@ export default function ClippyAgent() {
               Send
             </button>
           </form>
-        </div>
-      )}
+      </div>
+  );
+}
+
+export default function ClippyAgent() {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Close the chat panel on a click/tap anywhere outside it (or the avatar button).
+  useEffect(() => {
+    if (!open) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [open]);
+
+  return (
+    <div className="clippy-root" ref={rootRef}>
+      {/* Keep the chat mounted while closed so Classic Pipey retains its
+          conversation and weather state between opens, as before. */}
+      <div style={{ display: open ? "contents" : "none" }}>
+        <PipeyChat onClose={() => setOpen(false)} />
+      </div>
 
       <button
         type="button"
         className={`clippy-avatar-btn ${open ? "active" : ""}`}
-        onClick={toggleOpen}
+        onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close Pipey assistant" : "Open Pipey assistant"}
         aria-expanded={open}
       >
@@ -280,6 +298,10 @@ export default function ClippyAgent() {
       </button>
     </div>
   );
+}
+
+export function PipeyAvatar({ width = 64 }: { width?: number }) {
+  return <ClippyNotepadArt width={width} animated />;
 }
 
 function ClippyGlyph({ size = 32, animated = false }: { size?: number; animated?: boolean }) {
