@@ -107,16 +107,15 @@ function initialWindows(): Record<AppId, WinState> {
       h,
       z: i + 1,
     };
-    /* About opens by default, so park it bottom-left with its bottom edge
-       just above the dock — out of the way of the right-side icons and
-       of Projects when it opens. Same window chrome/close button. */
+    /* About opens by default at the top-left, inset from the edges (not
+       flush) and clear of the menu bar and the right-side icon columns. */
     if (app.id === "about") {
-      const aw = Math.min(500, vw - 24);
-      const ah = Math.min(460, Math.max(300, vh - 200));
+      const aw = Math.min(500, vw - 56);
+      const ah = Math.min(560, Math.max(320, vh - 190));
       out.about = {
         ...out.about,
-        x: 16,
-        y: Math.max(56, vh - ah - 92),
+        x: 28,
+        y: 76,
         w: aw,
         h: ah,
       };
