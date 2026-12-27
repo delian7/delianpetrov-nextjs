@@ -389,12 +389,13 @@
 .hint {
   position: absolute;
   left: 16px;
-  top: 60px;
+  bottom: 16px;
   z-index: 3500;
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: min(320px, calc(100vw - 140px));
+  /* Sit to the left of the centered dock (~560px wide), never behind it. */
+  max-width: min(300px, calc(50vw - 312px));
   padding: 10px 8px 10px 15px;
   border-radius: 18px;
   line-height: 1.45;
@@ -719,5 +720,44 @@ textarea.input { min-height: 118px; resize: vertical; }
   .icons { top: 46px; gap: 2px 4px; }
   .icon { padding: 5px 2px 4px; font-size: 11px; }
   .iconGlyph { font-size: 24px; }
-  .hint { top: 54px; }
+}
+
+@media (max-width: 900px) {
+  /* No room left of the dock — hide rather than overlap it. */
+  .hint { display: none; }
+}
+
+/* ─── Phone: DelianOS as a phone OS — icons on wallpaper, full-screen apps ─── */
+@media (max-width: 639px) {
+  .menubar { height: 48px; padding: 0 8px; }
+  .menuWrap { display: none; }
+  .clock { display: none; }
+  .classicBtn { padding: 10px 14px; min-height: 44px; }
+  .ribbon { top: 48px; }
+  .moon { top: 70px; right: 24px; width: 40px; height: 40px; }
+  .icons {
+    display: grid;
+    top: 68px; left: 12px; right: 12px;
+    grid-template-rows: none;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: row;
+    gap: 14px 6px;
+    max-height: none;
+  }
+  .icon { width: auto; padding: 10px 2px 8px; font-size: 11.5px; }
+  .iconGlyph { font-size: 34px; }
+  .window {
+    left: 0 !important;
+    top: 48px !important;
+    width: 100vw !important;
+    height: calc(100dvh - 48px - 86px) !important;
+    border-radius: 0;
+    border-left: none; border-right: none;
+  }
+  .titlebar { height: 52px; cursor: default; }
+  .resizeHandle { display: none; }
+  .dock { bottom: 10px; gap: 3px; padding: 6px; max-width: calc(100vw - 8px); overflow-x: visible; }
+  .dockBtn { width: 38px; height: 44px; font-size: 23px; border-radius: 11px; }
+  .pipeyCompanion { right: 10px; bottom: 96px; }
+  .hint { display: none; }
 }
