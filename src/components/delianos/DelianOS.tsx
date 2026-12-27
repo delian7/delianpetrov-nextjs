@@ -23,30 +23,21 @@ import {
   RESUME_DOWNLOAD_URL,
   RESUME_VIEW_URL,
 } from "../../lib/content";
-import { PipeyAvatar, PipeyChat } from "../ClippyAgent";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { PipeyAvatar } from "../PipeyAvatar";
+import { APP_IDS, type AppId } from "./appIds";
+
+/* Pipey chat (knowledge base + weather) loads only when his window opens. */
+const PipeyChat = dynamic(
+  () => import("../ClippyAgent").then((m) => m.PipeyChat),
+  { ssr: false, loading: () => <div style={{ padding: 24 }}>Pipey is waking up… 📎</div> }
+);
 import { track } from "../../lib/analytics";
 import styles from "./delianos.module.css";
 
-export type AppId =
-  | "about"
-  | "projects"
-  | "resume"
-  | "testimonials"
-  | "pipey"
-  | "mail"
-  | "terminal"
-  | "trash";
-
-export const APP_IDS: AppId[] = [
-  "about",
-  "projects",
-  "resume",
-  "testimonials",
-  "pipey",
-  "mail",
-  "terminal",
-  "trash",
-];
+export type { AppId };
+export { APP_IDS };
 
 interface AppMeta {
   id: AppId;
@@ -246,7 +237,7 @@ export default function DelianOS({
         }).format(new Date()) + " · Seattle"
       );
     tick();
-    const t = setInterval(tick, 15000);
+    const t = setInterval(tick, 30000);
     return () => clearInterval(t);
   }, []);
 
@@ -277,7 +268,20 @@ export default function DelianOS({
   } | null>(null);
 
   useEffect(() => {
+    let raf = 0;
+    let pending: PointerEvent | null = null;
     const onMove = (e: PointerEvent) => {
+      if (!dragRef.current) return;
+      pending = e;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const ev = pending;
+        pending = null;
+        if (ev) applyMove(ev);
+      });
+    };
+    const applyMove = (e: PointerEvent) => {
       const d = dragRef.current;
       if (!d) return;
       const dx = e.clientX - d.startX;
@@ -583,14 +587,14 @@ export default function DelianOS({
         </div>
       )}
 
-      {/* Pipey companion — bottom-left, above open windows, one tap to open */}
+      {/* Pipey companion — bottom-right, big, above open windows, one tap to open */}
       <button
         type="button"
         className={styles.pipeyCompanion}
         onClick={() => openApp("pipey")}
         aria-label="Open Pipey assistant"
       >
-        <PipeyAvatar width={62} />
+        <PipeyAvatar width={94} />
       </button>
 
       {/* Dock */}
@@ -766,20 +770,32 @@ function Launcher({
 function AboutApp({ openApp }: { openApp: (id: AppId) => void }) {
   return (
     <div>
-      <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
-        <img src="/avatar.jpg" alt="Delian Petrov" className={styles.avatar} />
-        <div>
+      {/* Header: avatar left; actions + socials top-right of it to save
+          vertical real estate (no bottom button rows). */}
+      <div className={styles.aboutHead}>
+        <img src="/avatar.jpg" alt="Delian Petrov" width={104} height={104} fetchPriority="high" className={styles.avatar} />
+        <div className={styles.aboutHeadMain}>
           <h2>Delian Petrov</h2>
           <p>
             Senior Software Engineer at <strong>Meta</strong> (Monetization) · Seattle 🌧️ ·
             originally from Bulgaria 🇧🇬
           </p>
-          <p style={{ marginTop: 6 }}>
-            Building AI-powered upsells for Facebook &amp; Messenger and paygated link-sharing
-            for creators — work covered by BBC News.
-          </p>
+          <div className={styles.aboutActions}>
+            <button className={styles.btn} onClick={() => openApp("projects")}>🗂️ See projects</button>
+            <button className={`${styles.btn} ${styles.btnGhost}`} onClick={() => openApp("resume")}>📄 Resume</button>
+            <button className={`${styles.btn} ${styles.btnGhost}`} onClick={() => openApp("mail")}>✉️ Say hello</button>
+          </div>
+          <div className={styles.aboutSocials} aria-label="Delian elsewhere">
+            <a className={styles.socialBtn} href="https://github.com/delian7" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a className={styles.socialBtn} href="https://www.linkedin.com/in/delianpetrov" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a className={styles.socialBtn} href="https://codepen.io/delian7" target="_blank" rel="noopener noreferrer">CodePen ↗</a>
+          </div>
         </div>
       </div>
+      <p style={{ marginTop: 14 }}>
+        Building AI-powered upsells for Facebook &amp; Messenger and paygated link-sharing
+        for creators — work covered by BBC News.
+      </p>
       <div className={styles.statsGrid}>
         {stats.map((s) => (
           <div className={styles.stat} key={s.l}>
@@ -792,17 +808,6 @@ function AboutApp({ openApp }: { openApp: (id: AppId) => void }) {
         Full-stack engineer crafting experiences with React, TypeScript, Ruby on Rails, and
         whatever the problem actually needs. Co-founder twice, one exit, currently shipping
         at Meta scale. This whole desktop is the portfolio — poke around.
-      </p>
-      <div className={styles.btnRow}>
-        <button className={styles.btn} onClick={() => openApp("projects")}>🗂️ See projects</button>
-        <button className={`${styles.btn} ${styles.btnGhost}`} onClick={() => openApp("resume")}>📄 Resume</button>
-        <button className={`${styles.btn} ${styles.btnGhost}`} onClick={() => openApp("mail")}>✉️ Say hello</button>
-      </div>
-      <p style={{ marginTop: 18, fontSize: 13.5 }}>
-        Elsewhere:{" "}
-        <a href="https://github.com/delian7" target="_blank" rel="noopener noreferrer">GitHub</a>{" · "}
-        <a href="https://www.linkedin.com/in/delianpetrov" target="_blank" rel="noopener noreferrer">LinkedIn</a>{" · "}
-        <a href="https://codepen.io/delian7" target="_blank" rel="noopener noreferrer">CodePen</a>
       </p>
     </div>
   );
@@ -830,7 +835,7 @@ function ProjectsApp() {
         ))}
       </div>
       <div className={styles.detail}>
-        <img src={project.heroImage.src} alt={project.title} className={styles.heroImg} />
+        <Image src={project.heroImage} alt={project.title} className={styles.heroImg} sizes="(max-width: 639px) 100vw, 620px" loading="lazy" />
         <div className={styles.tag}>{project.tag}</div>
         <h2>{project.title}</h2>
         <p>
