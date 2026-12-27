@@ -389,7 +389,8 @@
 .hint {
   position: absolute;
   left: 16px;
-  bottom: 16px;
+  /* Above the bottom-left Pipey companion, left of the centered dock. */
+  bottom: 92px;
   z-index: 3500;
   display: flex;
   align-items: center;
@@ -582,19 +583,16 @@
 .chip:hover { background: rgba(105, 68, 255, 0.38); }
 .pipeyApp { height: calc(100% + 40px); margin: -20px -22px; }
 .pipeyCompanion {
-  position: absolute; right: 18px; bottom: 92px; z-index: 3900;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  min-width: 72px; min-height: 72px; padding: 4px 6px;
+  /* Bottom-left, above open windows and the dock — never hidden behind a window. */
+  position: absolute; left: 14px; bottom: 20px; z-index: 4500;
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 68px; min-height: 68px; padding: 2px;
   background: none; border: none; cursor: pointer; color: #fff; font: inherit;
   transition: transform 0.2s ease;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
 }
 .pipeyCompanion:hover { transform: translateY(-3px) scale(1.04); }
 .pipeyCompanion:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; border-radius: 16px; }
-.pipeyCompanionBubble {
-  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  background: rgba(255, 255, 255, 0.94); color: #2d1b69;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
 .pipeyHead { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
 .pipeyFace {
   width: 52px;
@@ -706,8 +704,7 @@ textarea.input { min-height: 118px; resize: vertical; }
   .tBtn{width:34px;height:34px;border-width:10px;border-radius:50%;font-size:10px}
   .dockBtn{width:56px;height:56px}
   .resizeHandle{width:36px;height:36px}
-  .pipeyCompanion{right:12px;bottom:104px;min-width:80px;min-height:80px}
-  .pipeyCompanionBubble{font-size:13px;padding:7px 12px}
+  .pipeyCompanion{left:10px;bottom:18px;min-width:76px;min-height:76px}
   .ribbon{top:48px}
 }
 @media (min-width:768px) and (max-width:1180px){
@@ -758,10 +755,10 @@ textarea.input { min-height: 118px; resize: vertical; }
   .resizeHandle { display: none; }
   .dock { bottom: 10px; gap: 3px; padding: 6px; max-width: calc(100vw - 8px); overflow-x: visible; }
   .dockBtn { width: 38px; height: 44px; font-size: 23px; border-radius: 11px; }
-  /* Pipey shrinks on phone, and steps aside entirely while a window is
-     open so he never covers app content (dock 📎 still opens him). */
-  .pipeyCompanion { right: 8px; bottom: 88px; min-width: 56px; min-height: 56px; transform: scale(0.78); transform-origin: bottom right; }
-  .pipeyCompanionWindowOpen { display: none; }
+  /* Pipey stays visible bottom-left on phone, above the full-screen window
+     and clear of the dock; small so he covers as little content as possible. */
+  .pipeyCompanion { left: 6px; bottom: 84px; min-width: 48px; min-height: 48px; transform: scale(0.68); transform-origin: bottom left; }
+  .pipeyCompanion:hover { transform: scale(0.68); }
   .hint { display: none; }
   .winBody { padding: 16px 16px 28px; font-size: 15px; }
   .winBody h2 { font-size: 21px; }

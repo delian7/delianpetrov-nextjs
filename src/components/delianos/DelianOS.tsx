@@ -390,7 +390,7 @@ export default function DelianOS({
     Help: [
       [
         { label: "Keyboard & Touch Shortcuts", action: () => showToast("Single tap/click opens apps · ⌘K launcher · Esc closes window · drag title bars to move.") },
-        { label: "Ask Pipey", action: () => openApp("pipey") },
+        { label: "Open Pipey", action: () => openApp("pipey") },
         { label: "About DelianOS", action: () => openApp("about") },
         { label: "It looks like you're hiring…", action: () => openApp("mail") },
       ],
@@ -583,15 +583,13 @@ export default function DelianOS({
         </div>
       )}
 
-      {/* Pipey companion — full assistant, one tap/click to open */}
+      {/* Pipey companion — bottom-left, above open windows, one tap to open */}
       <button
         type="button"
-        className={`${styles.pipeyCompanion} ${Object.values(wins).some((w) => w.open && !w.minimized) ? styles.pipeyCompanionWindowOpen : ""}`}
+        className={styles.pipeyCompanion}
         onClick={() => openApp("pipey")}
         aria-label="Open Pipey assistant"
-        title="Ask Pipey"
       >
-        <span className={styles.pipeyCompanionBubble} aria-hidden="true">Ask Pipey</span>
         <PipeyAvatar width={62} />
       </button>
 
