@@ -12,10 +12,28 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { APP_IDS, type AppId } from "./delianos/DelianOS";
+import { APP_IDS, type AppId } from "./delianos/appIds";
 
-const DelianOS = dynamic(() => import("./delianos/DelianOS"), { ssr: false });
-const ClassicHome = dynamic(() => import("./ClassicHome"), { ssr: false });
+const loadDelianOS = () => import("./delianos/DelianOS");
+const loadClassic = () => import("./ClassicHome");
+const DelianOS = dynamic(loadDelianOS, { ssr: false });
+const ClassicHome = dynamic(loadClassic, { ssr: false });
+
+/* Start fetching the likely chunk in parallel with hydration instead of
+   waiting for the mode-decision effect — DelianOS is the default, so
+   preload it unless this visitor previously chose Classic (or prefers
+   reduced motion, which auto-selects Classic). */
+if (typeof window !== "undefined") {
+  try {
+    const saved = localStorage.getItem("delianos-mode");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const open = new URLSearchParams(window.location.search).get("open");
+    if (open || (saved !== "classic" && !reduced)) void loadDelianOS();
+    else void loadClassic();
+  } catch {
+    void loadDelianOS();
+  }
+}
 
 type Mode = "boot" | "desktop" | "classic";
 const STORAGE_KEY = "delianos-mode";

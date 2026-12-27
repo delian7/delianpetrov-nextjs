@@ -389,8 +389,8 @@
 .hint {
   position: absolute;
   left: 16px;
-  /* Above the bottom-left Pipey companion, left of the centered dock. */
-  bottom: 92px;
+  /* Bottom, left of the centered dock. */
+  bottom: 18px;
   z-index: 3500;
   display: flex;
   align-items: center;
@@ -442,11 +442,23 @@
   border: 3px solid rgba(167, 139, 250, 0.55);
   box-shadow: 0 0 34px rgba(105, 68, 255, 0.4);
 }
+/* About header: avatar + actions/socials to its right, saving vertical space */
+.aboutHead { display: flex; gap: 18px; align-items: flex-start; }
+.aboutHeadMain { flex: 1; min-width: 0; }
+.aboutActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.aboutActions .btn { padding: 8px 15px; }
+.aboutSocials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.socialBtn {
+  padding: 5px 13px; border-radius: 100px; font-size: 12.5px; font-weight: 600;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15);
+  color: #e6defc !important; text-decoration: none;
+}
+.socialBtn:hover { background: rgba(105,68,255,.35); }
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-  margin: 18px 0;
+  margin: 16px 0;
 }
 .stat {
   text-align: center;
@@ -583,10 +595,10 @@
 .chip:hover { background: rgba(105, 68, 255, 0.38); }
 .pipeyApp { height: calc(100% + 40px); margin: -20px -22px; }
 .pipeyCompanion {
-  /* Bottom-left, above open windows and the dock — never hidden behind a window. */
-  position: absolute; left: 14px; bottom: 20px; z-index: 4500;
+  /* Bottom-right, above open windows and the dock — never hidden behind a window. */
+  position: absolute; right: 16px; bottom: 18px; z-index: 4500;
   display: flex; flex-direction: column; align-items: center;
-  min-width: 68px; min-height: 68px; padding: 2px;
+  min-width: 98px; min-height: 98px; padding: 2px;
   background: none; border: none; cursor: pointer; color: #fff; font: inherit;
   transition: transform 0.2s ease;
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
@@ -661,7 +673,19 @@ textarea.input { min-height: 118px; resize: vertical; }
 
 @media (max-width: 767px) {
   .icons { display: none; }
-  .statsGrid { grid-template-columns: repeat(2, 1fr); }
+  /* About header: avatar + actions/socials to its right, saving vertical space */
+.aboutHead { display: flex; gap: 18px; align-items: flex-start; }
+.aboutHeadMain { flex: 1; min-width: 0; }
+.aboutActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.aboutActions .btn { padding: 8px 15px; }
+.aboutSocials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.socialBtn {
+  padding: 5px 13px; border-radius: 100px; font-size: 12.5px; font-weight: 600;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15);
+  color: #e6defc !important; text-decoration: none;
+}
+.socialBtn:hover { background: rgba(105,68,255,.35); }
+.statsGrid { grid-template-columns: repeat(2, 1fr); }
   .sidebar { width: 132px; }
   .clock { display: none; }
   .hint { display: none; }
@@ -704,7 +728,7 @@ textarea.input { min-height: 118px; resize: vertical; }
   .tBtn{width:34px;height:34px;border-width:10px;border-radius:50%;font-size:10px}
   .dockBtn{width:56px;height:56px}
   .resizeHandle{width:36px;height:36px}
-  .pipeyCompanion{left:10px;bottom:18px;min-width:76px;min-height:76px}
+  .pipeyCompanion{right:10px;bottom:16px;min-width:104px;min-height:104px}
   .ribbon{top:48px}
 }
 @media (min-width:768px) and (max-width:1180px){
@@ -755,14 +779,16 @@ textarea.input { min-height: 118px; resize: vertical; }
   .resizeHandle { display: none; }
   .dock { bottom: 10px; gap: 3px; padding: 6px; max-width: calc(100vw - 8px); overflow-x: visible; }
   .dockBtn { width: 38px; height: 44px; font-size: 23px; border-radius: 11px; }
-  /* Pipey stays visible bottom-left on phone, above the full-screen window
-     and clear of the dock; small so he covers as little content as possible. */
-  .pipeyCompanion { left: 6px; bottom: 84px; min-width: 48px; min-height: 48px; transform: scale(0.68); transform-origin: bottom left; }
-  .pipeyCompanion:hover { transform: scale(0.68); }
+  /* Pipey stays visible bottom-right on phone, above the full-screen
+     window and clear of the dock. */
+  .pipeyCompanion { right: 4px; bottom: 82px; min-width: 72px; min-height: 72px; transform: scale(0.78); transform-origin: bottom right; }
+  .pipeyCompanion:hover { transform: scale(0.78); }
   .hint { display: none; }
   .winBody { padding: 16px 16px 28px; font-size: 15px; }
   .winBody h2 { font-size: 21px; }
-  .avatar { width: 80px; height: 80px; }
+  .avatar { width: 72px; height: 72px; }
+  .aboutHead { gap: 13px; }
+  .aboutActions .btn { padding: 8px 12px; font-size: 12.5px; }
   .notes { grid-template-columns: 1fr; }
   .terminal, .pipeyApp { margin: -16px -16px; }
   /* Projects: stacked — horizontal project picker on top, detail below.
@@ -794,4 +820,14 @@ textarea.input { min-height: 118px; resize: vertical; }
   .sideMono { width: 24px; height: 24px; font-size: 9px; border-radius: 6px; }
   .detail { padding: 16px 16px 32px; overflow: visible; }
   .heroImg { height: 150px; }
+}
+
+/* ─── Mobile landscape: hide the dock, give windows the height back ─── */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dock { display: none; }
+  .hint { display: none; }
+  .window { max-height: calc(100dvh - 52px); }
+  .pipeyCompanion { right: 8px; bottom: 8px; transform: scale(0.72); transform-origin: bottom right; }
+  .pipeyCompanion:hover { transform: scale(0.72); }
+  .icons { top: 46px; }
 }
