@@ -586,7 +586,7 @@ export default function DelianOS({
       {/* Pipey companion — full assistant, one tap/click to open */}
       <button
         type="button"
-        className={styles.pipeyCompanion}
+        className={`${styles.pipeyCompanion} ${Object.values(wins).some((w) => w.open && !w.minimized) ? styles.pipeyCompanionWindowOpen : ""}`}
         onClick={() => openApp("pipey")}
         aria-label="Open Pipey assistant"
         title="Ask Pipey"

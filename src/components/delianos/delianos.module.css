@@ -758,6 +758,43 @@ textarea.input { min-height: 118px; resize: vertical; }
   .resizeHandle { display: none; }
   .dock { bottom: 10px; gap: 3px; padding: 6px; max-width: calc(100vw - 8px); overflow-x: visible; }
   .dockBtn { width: 38px; height: 44px; font-size: 23px; border-radius: 11px; }
-  .pipeyCompanion { right: 10px; bottom: 96px; }
+  /* Pipey shrinks on phone, and steps aside entirely while a window is
+     open so he never covers app content (dock 📎 still opens him). */
+  .pipeyCompanion { right: 8px; bottom: 88px; min-width: 56px; min-height: 56px; transform: scale(0.78); transform-origin: bottom right; }
+  .pipeyCompanionWindowOpen { display: none; }
   .hint { display: none; }
+  .winBody { padding: 16px 16px 28px; font-size: 15px; }
+  .winBody h2 { font-size: 21px; }
+  .avatar { width: 80px; height: 80px; }
+  .notes { grid-template-columns: 1fr; }
+  .terminal, .pipeyApp { margin: -16px -16px; }
+  /* Projects: stacked — horizontal project picker on top, detail below.
+     No squeezed sidebar, no overlapping labels. */
+  .explorer { flex-direction: column; margin: -16px -16px; min-height: 0; }
+  .sidebar {
+    width: auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    scrollbar-width: none;
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .sideItem {
+    width: auto;
+    flex-shrink: 0;
+    gap: 7px;
+    padding: 7px 11px 7px 8px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .sideItemActive { background: rgba(105, 68, 255, 0.45); }
+  .sideMono { width: 24px; height: 24px; font-size: 9px; border-radius: 6px; }
+  .detail { padding: 16px 16px 32px; overflow: visible; }
+  .heroImg { height: 150px; }
 }
