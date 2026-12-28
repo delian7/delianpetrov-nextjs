@@ -51,6 +51,7 @@ interface AppMeta {
 const APPS: AppMeta[] = [
   { id: "about", title: "About Delian", glyph: "👋", hint: "Who is this guy?", w: 560, h: 650 },
   { id: "projects", title: "Projects", glyph: "🗂️", hint: "7 shipped things", w: 820, h: 560 },
+  { id: "sideprojects", title: "Side Projects", glyph: "📁", hint: "Live builds + concepts", w: 760, h: 660 },
   { id: "resume", title: "Resume", glyph: "📄", hint: "Career + PDF download", w: 620, h: 580 },
   { id: "testimonials", title: "Testimonials", glyph: "📌", hint: "Nice things people said", w: 720, h: 540 },
   { id: "pipey", title: "Pipey", glyph: "📎", hint: "Full assistant + weather", w: 460, h: 600 },
@@ -359,6 +360,7 @@ export default function DelianOS({
       [
         { label: "Open About Delian", action: () => openApp("about") },
         { label: "Open Projects", action: () => openApp("projects") },
+        { label: "Open Side Projects", action: () => openApp("sideprojects") },
         { label: "Open Resume", action: () => openApp("resume") },
         { label: "Download Resume PDF", action: () => window.open(RESUME_DOWNLOAD_URL, "_blank", "noopener") },
         { label: "Contact Delian…", action: () => openApp("mail") },
@@ -407,6 +409,8 @@ export default function DelianOS({
         return <AboutApp openApp={openApp} />;
       case "projects":
         return <ProjectsApp />;
+      case "sideprojects":
+        return <SideProjectsApp />;
       case "resume":
         return <ResumeApp />;
       case "testimonials":
@@ -861,6 +865,138 @@ function ProjectsApp() {
             </a>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+
+/* ─── Side Projects folder ─── */
+
+type SideStatus = "Live" | "In progress" | "Concept";
+interface SideProject {
+  glyph: string;
+  name: string;
+  desc: string;
+  status: SideStatus;
+  href?: string;
+  note?: string;
+}
+
+const SIDE_LIVE: SideProject[] = [
+  {
+    glyph: "🖥️",
+    name: "Muse Wall",
+    desc: "Beam boards, photos, and messages to any screen — projectors, TVs, and walls that listen.",
+    status: "Live",
+    href: "https://musewall.stream",
+  },
+  {
+    glyph: "📈",
+    name: "OptionsDash",
+    desc: "SPX iron-condor and covered-call wheel dashboard with live Greeks and trade logging.",
+    status: "Live",
+    href: "https://options.delianpetrov.com",
+    note: "sign-in",
+  },
+  {
+    glyph: "🍅",
+    name: "Pomodoro Dashboard",
+    desc: "Focus timer wired to a live Notion task queue — 25-minute rounds, breaks, and chimes.",
+    status: "Live",
+    href: "https://pomodoro.delianpetrov.com",
+    note: "sign-in",
+  },
+  {
+    glyph: "🐾",
+    name: "Resilient Hearts Volunteer Dashboard",
+    desc: "Volunteer coordination for the animal sanctuary, behind Cloudflare Access.",
+    status: "Live",
+    href: "https://volunteer.rhas.love",
+    note: "sign-in",
+  },
+  {
+    glyph: "🧭",
+    name: "Compass",
+    desc: "A live map experiment built on Mapbox.",
+    status: "Live",
+    href: "https://compass.delianpetrov.com",
+  },
+];
+
+const SIDE_CONCEPTS: SideProject[] = [
+  {
+    glyph: "🌉",
+    name: "Muse → Gemma (Jemma)",
+    desc: "A small always-on cloud host bridging Muse to the home — webhook receiver, phone-shortcut relay, and gadget endpoint.",
+    status: "Concept",
+  },
+  {
+    glyph: "👆",
+    name: "Muse Wall Touch",
+    desc: "Turn any projected surface into a touchscreen — phone or glasses camera as the sensor, accuracy first.",
+    status: "Concept",
+  },
+];
+
+function SideProjectCard({ item }: { item: SideProject }) {
+  const body = (
+    <>
+      <span className={styles.spGlyph} aria-hidden="true">{item.glyph}</span>
+      <span className={styles.spMain}>
+        <span className={styles.spName}>
+          {item.name}
+          {item.href && <span aria-hidden="true"> ↗</span>}
+        </span>
+        <span className={styles.spDesc}>{item.desc}</span>
+      </span>
+      <span
+        className={`${styles.spTag} ${
+          item.status === "Live"
+            ? styles.spTagLive
+            : item.status === "Concept"
+              ? styles.spTagConcept
+              : styles.spTagProgress
+        }`}
+      >
+        {item.status}
+        {item.note ? ` · ${item.note}` : ""}
+      </span>
+    </>
+  );
+  return item.href ? (
+    <a
+      className={styles.spCard}
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${item.name} (${item.status}) — opens in a new tab`}
+    >
+      {body}
+    </a>
+  ) : (
+    <div className={`${styles.spCard} ${styles.spCardStatic}`}>{body}</div>
+  );
+}
+
+function SideProjectsApp() {
+  return (
+    <div>
+      <h2>Side Projects 📁</h2>
+      <p style={{ marginBottom: 14 }}>
+        Things built after hours — live tools first, then the concepts still in the lab.
+      </p>
+      <h3 className={styles.spHeading}>Live &amp; in progress</h3>
+      <div className={styles.spGrid}>
+        {SIDE_LIVE.map((item) => (
+          <SideProjectCard key={item.name} item={item} />
+        ))}
+      </div>
+      <h3 className={styles.spHeading}>Concepts</h3>
+      <div className={styles.spGrid}>
+        {SIDE_CONCEPTS.map((item) => (
+          <SideProjectCard key={item.name} item={item} />
+        ))}
       </div>
     </div>
   );
